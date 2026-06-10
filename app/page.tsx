@@ -1,65 +1,145 @@
-import Image from "next/image";
+"use client";
+import React, { useState } from "react";
 
-export default function Home() {
+const PasswordGenerator = () => {
+  const [uppercase, setUppercase] = useState(false);
+  const [lowercase, setLowercase] = useState(false);
+  const [number, setNumber] = useState(false);
+  const [specialCharacter, setSpecialCharacter] = useState(false);
+  const [length, setLength] = useState(4);
+  const [finalPassword, setFinalPassword] = useState("");
+
+  const SC = "!@#$%^&*()_+/|?";
+  const UC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const LC = "abcdefghijklmnopqrstuvwxyz";
+  const NC = "0123456789";
+
+  const GeneratePassword = () => {
+    let finalPassword = "";
+    let setChar = "";
+    if (uppercase || lowercase || number || specialCharacter) {
+      if (uppercase) setChar += UC;
+      if (lowercase) setChar += LC;
+      if (number) setChar += NC;
+      if (specialCharacter) setChar += SC;
+
+      for (let i = 0; i < length; i++) {
+        // charAt random character generate krny ke liye use hota h hmre ps setChar mei SC, UC, LC, NC store hn
+        // jb hm setChar.charAt(Math.floor(Math.random() * setChar.length)) use kren gy to ye random character generate kare ga
+        // is liye hm setChar.charAt(Math.floor(Math.random() * setChar.length)) use kren gy
+        // Math.random se koi b random number generate hota h os random number ko hm setChar.length se multiply kr den gy to ye hume setChar ke length ke andar koi b random number dega
+        // Math.floor se hm us random number ko round down kr den gy ta ky value points mei na aye
+        finalPassword += setChar.charAt(
+          Math.floor(Math.random() * setChar.length),
+        );
+        setFinalPassword(finalPassword);
+      }
+    } else {
+      alert("Please select at least one character type.");
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <>
+      <div className="max-w-md mx-auto mt-12 p-8 rounded-xl bg-gray-50 shadow-lg font-sans">
+        <h1 className="text-center text-gray-800 mb-6 text-2xl font-bold">
+          Random Password Generator
+        </h1>
+
+        <div className="flex gap-2 mb-5">
+          <input
+            type="text"
+            readOnly
+            value={finalPassword}
+            className="flex-1 p-3 text-base rounded-md border border-gray-300 bg-white text-black"
+          />
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(finalPassword);
+              alert("Password copied to clipboard!");
+            }}
+            className="px-5 py-3 text-sm rounded-md border-none bg-green-500 text-white cursor-pointer transition-colors duration-300 hover:bg-green-600"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            copy
+          </button>
         </div>
-      </main>
-    </div>
+
+        <div className="mb-5 flex items-center justify-between">
+          <label htmlFor="length" className="text-base font-bold text-gray-600">
+            Password Length
+          </label>
+          <input
+            value={length}
+            onChange={(e) => setLength(parseInt(e.target.value))}
+            type="number"
+            id="length"
+            min="4"
+            max="20"
+            className="p-2 text-black text-sm rounded border border-gray-300 w-20"
+          />
+        </div>
+
+        <div className="mb-4 flex items-center gap-2">
+          <label htmlFor="uppercase" className="text-base text-gray-600 flex-1">
+            Including Uppercase
+          </label>
+          <input
+            type="checkbox"
+            id="uppercase"
+            checked={uppercase}
+            onChange={() => setUppercase(!uppercase)}
+            className="w-5 h-5 cursor-pointer"
+          />
+        </div>
+
+        <div className="mb-4 flex items-center gap-2">
+          <label htmlFor="lowercase" className="text-base text-gray-600 flex-1">
+            Including Lowercase
+          </label>
+          <input
+            type="checkbox"
+            id="lowercase"
+            checked={lowercase}
+            onChange={() => setLowercase(!lowercase)}
+            className="w-5 h-5 cursor-pointer"
+          />
+        </div>
+
+        <div className="mb-4 flex items-center gap-2">
+          <label htmlFor="numbers" className="text-base text-gray-600 flex-1">
+            Including Numbers
+          </label>
+          <input
+            type="checkbox"
+            id="numbers"
+            checked={number}
+            onChange={() => setNumber(!number)}
+            className="w-5 h-5 cursor-pointer"
+          />
+        </div>
+
+        <div className="mb-6 flex items-center gap-2">
+          <label htmlFor="special" className="text-base text-gray-600 flex-1">
+            Including Special Characters
+          </label>
+          <input
+            type="checkbox"
+            id="special"
+            checked={specialCharacter}
+            onChange={() => setSpecialCharacter(!specialCharacter)}
+            className="w-5 h-5 cursor-pointer"
+          />
+        </div>
+
+        <button
+          onClick={GeneratePassword}
+          className="w-full py-3 text-base font-semibold rounded-md border-none bg-blue-500 text-white cursor-pointer transition-colors duration-300 hover:bg-blue-600"
+        >
+          Generate Password
+        </button>
+      </div>
+    </>
   );
-}
+};
+
+export default PasswordGenerator;
